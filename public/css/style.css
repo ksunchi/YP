@@ -1,0 +1,157 @@
+/* =========================================
+   БАЗОВЫЕ НАСТРОЙКИ (Стиль модного журнала)
+   ========================================= */
+body {
+  background-color: #FAF7F2; /* Теплый, очень светлый беж (цвет бумаги) */
+  font-family: 'PT Serif', Georgia, serif;
+  color: #2C2622; /* Почти черный, но с коричневым оттенком */
+  font-size: 17px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased; /* Более гладкий шрифт */
+}
+
+/* Крупные заголовки (как на обложке) */
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Playfair Display', serif;
+  font-weight: 600;
+  color: #2C2622;
+  letter-spacing: 0.5px;
+  margin-bottom: 1.5rem;
+}
+
+h1 { font-size: 3.5rem; text-align: center; margin-top: 2rem; margin-bottom: 3rem; }
+
+/* Ссылки */
+a {
+  color: #8C6E54;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+a:hover {
+  color: #2C2622;
+  text-decoration: underline;
+}
+
+/* =========================================
+   ШАПКА (HEADER) и НАВИГАЦИЯ
+   ========================================= */
+.bg-purple-light {
+  background-color: transparent !important; /* Убираем заливку */
+  border-bottom: 1px solid #D8C4E0; /* Тонкая линия снизу */
+  padding: 1.5rem 0;
+}
+
+.navbar .nav-link {
+  color: #2C2622;
+  font-family: 'PT Serif', serif;
+  font-size: 16px;
+  text-transform: uppercase; /* Меню капсом смотрится дорого */
+  letter-spacing: 1px;
+  font-weight: 600;
+  margin: 0 10px;
+}
+
+.navbar .nav-link:hover {
+  color: #8C6E54;
+  text-decoration: none;
+}
+
+/* Логотип и название сайта */
+.navbar-brand img {
+  height: 80px !important; /* Уменьшил логотип, чтобы не был гигантским */
+}
+
+.navbar-brand-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: #2C2622;
+  margin-left: 15px;
+  letter-spacing: 2px;
+}
+
+/* Кнопки Вход и Регистрация (стиль Outline) */
+.btn-purple {
+  background-color: transparent;
+  color: #2C2622;
+  border: 1px solid #2C2622;
+  font-family: 'PT Serif', serif;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 8px 24px;
+  border-radius: 0; /* Острые углы (модно) */
+  transition: all 0.3s ease;
+}
+
+.btn-purple:hover {
+  background-color: #2C2622;
+  color: #FAF7F2;
+}
+
+/* =========================================
+   СЛАЙДЕР
+   ========================================= */
+.carousel {
+  margin-top: 30px;
+  margin-bottom: 50px;
+}
+
+.carousel-item img {
+  width: 100%;
+  height: 650px; /* Сделал его выше */
+  object-fit: cover;
+  filter: brightness(0.9) contrast(1.1); /* Немного приглушил яркость фото для стиля */
+}
+
+/* Точки-индикаторы слайдера */
+.carousel-indicators [data-bs-target] {
+  width: 40px;
+  height: 2px;
+  background-color: #2C2622;
+  opacity: 0.3;
+  margin: 0 5px;
+}
+.carousel-indicators .active {
+  opacity: 1;
+}
+
+/* =========================================
+   ПОДВАЛ (FOOTER)
+   ========================================= */
+.bg-purple-light.py-4.mt-5 {
+  background-color: #F0EBE3 !important; /* Чуть темнее основного фона */
+  border-top: 1px solid #E0D8CD;
+  padding: 3rem 0 !important;
+  margin-top: 4rem !important;
+}
+
+.footer-text {
+  font-family: 'PT Serif', serif;
+  font-size: 16px;
+  color: #2C2622;
+  letter-spacing: 0.5px;
+}
+
+/* Ссылка на логотип в подвале */
+footer a img {
+  height: 80px !important;
+  opacity: 0.8;
+  transition: opacity 0.3s;
+}
+footer a:hover img {
+  opacity: 1;
+}
+
+/* =========================================
+   МОБИЛЬНАЯ ВЕРСИЯ
+   ========================================= */
+@media (max-width: 768px) {
+  h1 { font-size: 2.5rem; margin-bottom: 2rem; }
+  .carousel-item img { height: 400px; }
+  .navbar .nav-link { margin: 5px 0; }
+}
+@media (max-width: 575.98px) {
+  .carousel-item img { height: 300px; }
+  h1 { font-size: 2rem; }
+}
