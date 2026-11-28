@@ -26,6 +26,19 @@
                     <li class="nav-item"><a class="nav-link" href="/contacts">Контакты</a></li>
                 </ul>
                <div class="d-flex gap-2 align-items-center">
+                <div class="d-flex gap-2 align-items-center">
+  <% if (user) { %>
+    
+    <!-- Кнопка Профиль -->
+    <a href="/profile" class="btn btn-purple">Профиль</a>
+    
+    <!-- Кнопка Выйти -->
+    <a href="/logout" class="btn btn-purple">Выйти</a>
+  <% } else { %>
+    <a href="/login" class="btn btn-purple">Вход</a>
+    <a href="/register" class="btn btn-purple">Регистрация</a>
+  <% } %>
+</div>
   <% if (user) { %>
     <span class="me-3">Приветствуем Вас, <%= user.name %></span>
     <a href="/logout" class="btn btn-purple">Выйти</a>

@@ -342,3 +342,37 @@ footer a:hover img {
   color: #2C2622;
   margin-top: 1.5rem;
 }
+/* =========================================
+   СТИЛИ ДЛЯ КОНТАКТОВ И ПРОФИЛЯ
+   ========================================= */
+.contacts-page h4 {
+  font-family: 'Playfair Display', serif;
+  color: #2C2622;
+}
+
+/* Карточки в профиле */
+.card-header {
+  font-family: 'PT Serif', serif;
+}
+
+.badge {
+  padding: 5px 10px;
+  border-radius: 0;
+  font-weight: normal;
+}
+
+/* Кнопка отмены заказа */
+.btn-outline-danger {
+  color: #A55B5B; /* Приглушенный красный */
+  border-color: #A55B5B;
+}
+
+.btn-outline-danger:hover {
+  background-color: #A55B5B;
+  color: #FFF;
+}
+
+/* Карта */
+.contacts-page img {
+  border-radius: 0; /* Убираем скругления */
+}

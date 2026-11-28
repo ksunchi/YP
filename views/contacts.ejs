@@ -1,6 +1,40 @@
 <%- include('partials/header') %>
 <div class="container my-5">
-  <h1>Контакты</h1>
-</div>
+  <h1 class="text-center mb-5" style="font-family: 'Playfair Display', serif; font-size: 3.5rem;">Контакты</h1>
 
+  <div class="row g-4">
+    <!-- Левая колонка: Информация -->
+    <div class="col-md-5">
+      <div class="p-4 h-100" style="background-color: #FFF; border: 1px solid #E0D8CD;">
+        <h4 class="card-title mb-4" style="font-family: 'Playfair Display', serif; color: #2C2622;">Магазин одежды «Шедеврум»</h4>
+
+        <div class="mb-4">
+          <h6 class="mb-1" style="font-family: 'PT Serif', serif; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; font-size: 13px; color: #8C6E54;">Адрес:</h6>
+          <p class="mb-0" style="font-family: 'PT Serif', serif;">г. Владимир, ул. Модная, 10<br>ТЦ "Модный квартал", 2 этаж</p>
+        </div>
+
+        <div class="mb-4">
+          <h6 class="mb-1" style="font-family: 'PT Serif', serif; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; font-size: 13px; color: #8C6E54;">Телефон:</h6>
+          <p class="mb-0" style="font-family: 'PT Serif', serif;"><a href="tel:+79991234567" style="color: #2C2622; text-decoration: none;">+7 (999) 123-45-67</a></p>
+        </div>
+
+        <div class="mb-4">
+          <h6 class="mb-1" style="font-family: 'PT Serif', serif; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; font-size: 13px; color: #8C6E54;">Email:</h6>
+          <p class="mb-0" style="font-family: 'PT Serif', serif;"><a href="mailto:info@shedevrum.ru" style="color: #2C2622; text-decoration: none;">info@shedevrum.ru</a></p>
+        </div>
+
+        <hr style="border-color: #E0D8CD;">
+        
+        <h6 class="mb-2" style="font-family: 'PT Serif', serif; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; font-size: 13px; color: #8C6E54;">Режим работы:</h6>
+        <p class="mb-0" style="font-family: 'PT Serif', serif;">Пн-Пт: с 10:00 до 20:00<br>Сб-Вс: с 11:00 до 19:00</p>
+      </div>
+    </div>
+
+    <div class="col-md-7">
+      <div class="h-100" style="border: 1px solid #E0D8CD; overflow: hidden;">
+        <img src="/images/map.png" class="img-fluid w-100 h-100" alt="Карта проезда" style="object-fit: cover; min-height: 400px;">
+      </div>
+    </div>
+  </div>
+</div>
 <%- include('partials/footer') %>
