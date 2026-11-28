@@ -1,0 +1,90 @@
+<%- include('partials/header') %> 
+<div class="container my-5"> 
+  <h1 class="text-center mb-5" style="font-family: 'Playfair Display', serif; font-size: 3.5rem;">Ваша корзина</h1> 
+
+  <% if (errors && errors.length > 0) { %> 
+    <div class="alert alert-danger text-center" style="background-color: #F4EFE9; border-color: #8C6E54; color: #8C6E54;">
+      <ul class="mb-0 list-unstyled"> 
+        <% errors.forEach(err => { %> 
+          <li><%= err.msg %></li> 
+        <% }) %> 
+      </ul> 
+    </div> 
+  <% } %> 
+
+  <% if (cart.length === 0) { %> 
+    <div class="text-center my-5 py-5" style="background-color: #FFF; border: 1px solid #E0D8CD;">
+      <p class="fs-4" style="font-family: 'PT Serif', serif;">В вашей корзине пока пусто.</p> 
+      <a href="/catalog" class="btn btn-purple mt-3">Перейти в каталог</a> 
+    </div>
+  <% } else { %> 
+    
+    <div class="row">
+      <!-- Левая часть: Список товаров -->
+      <div class="col-lg-8">
+        <% cart.forEach(item => { %> 
+          <div class="cart-item d-flex align-items-center mb-4 p-3" style="background-color: #FFF; border: 1px solid #E0D8CD;">
+            <!-- Заглушка для картинки (если нет image_url в сессии) -->
+            <div class="cart-item-img me-4" style="width: 100px; height: 130px; background-color: #F0EBE3; display: flex; align-items: center; justify-content: center; color: #8C6E54; font-size: 12px;">
+               Фото
+            </div>
+            
+            <div class="flex-grow-1">
+              <h5 class="mb-1" style="font-family: 'Playfair Display', serif; font-size: 22px; color: #2C2622;"><%= item.name %></h5> 
+              <p class="mb-0" style="font-family: 'PT Serif', serif; color: #8C6E54; font-style: italic;"><%= item.price %> ₽</p> 
+            </div>
+
+            <!-- Блок управления количеством -->
+            <div class="d-flex align-items-center mx-4">
+              <form action="/cart/decrease" method="POST" class="m-0"> 
+                <input type="hidden" name="product_id" value="<%= item.id %>"> 
+                <button type="submit" class="btn btn-sm btn-outline-dark rounded-0">−</button> 
+              </form> 
+              <span class="mx-3 fw-bold" style="font-family: 'PT Serif', serif; font-size: 18px;"><%= item.quantity %></span> 
+              <form action="/cart/increase" method="POST" class="m-0"> 
+                <input type="hidden" name="product_id" value="<%= item.id %>"> 
+                <button type="submit" class="btn btn-sm btn-outline-dark rounded-0" <%= item.quantity >= item.stock ? 'disabled' : '' %>>+</button> 
+              </form> 
+            </div>
+
+            <!-- Сумма по товару -->
+            <div class="text-end" style="min-width: 100px;">
+              <p class="mb-0 fw-bold" style="font-family: 'Playfair Display', serif; font-size: 20px; color: #2C2622;"><%= (item.price * item.quantity).toFixed(2) %> ₽</p>
+            </div>
+          </div>
+        <% }) %> 
+      </div>
+
+      <!-- Правая часть: Итог и оформление -->
+      <div class="col-lg-4">
+        <div class="p-4" style="background-color: #F0EBE3; border: 1px solid #E0D8CD;">
+          <h3 class="mb-4" style="font-family: 'Playfair Display', serif; font-size: 24px;">Итого</h3>
+          
+          <div class="d-flex justify-content-between mb-2" style="font-family: 'PT Serif', serif;">
+            <span>Товары (<%= cart.reduce((sum, item) => sum + item.quantity, 0) %> шт.):</span>
+            <span><%= total.toFixed(2) %> ₽</span>
+          </div>
+          
+          <hr style="border-color: #D8C4E0;">
+          
+          <div class="d-flex justify-content-between mb-4">
+            <span class="fs-5" style="font-family: 'Playfair Display', serif; font-weight: 600;">К оплате:</span>
+            <span class="fs-4 fw-bold" style="font-family: 'Playfair Display', serif; color: #2C2622;"><%= total.toFixed(2) %> ₽</span>
+          </div>
+
+          <h5 class="mb-3 mt-4" style="font-family: 'PT Serif', serif; font-size: 16px;">Подтверждение заказа</h5>
+          <p class="small text-muted mb-3" style="font-family: 'PT Serif', serif;">Введите пароль от аккаунта, чтобы сформировать заказ.</p>
+
+          <form action="/cart/checkout" method="POST"> 
+            <div class="mb-3"> 
+              <input type="password" name="password" class="form-control rounded-0" placeholder="Ваш пароль" required style="border-color: #8C6E54;"> 
+            </div> 
+            <button type="submit" class="btn btn-purple w-100 py-2">Сформировать заказ</button> 
+          </form> 
+        </div>
+      </div>
+    </div>
+
+  <% } %> 
+</div> 
+<%- include('partials/footer') %>

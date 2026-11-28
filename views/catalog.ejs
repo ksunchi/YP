@@ -2,7 +2,6 @@
 <div class="container my-5"> 
   <h1 class="mb-4">Каталог</h1> 
 
-  <!-- Форма фильтрации и сортировки --> 
   <form method="GET" action="/catalog" class="row g-3 mb-4"> 
     <div class="col-md-5"> 
       <label class="form-label">Сортировать по:</label> 
@@ -27,25 +26,21 @@
     </div> 
   </form> 
 
-  <!-- Сетка товаров --> 
+
 <div class="row g-4"> 
   <% if (products.length === 0) { %> 
     <p class="text-center">Товаров не найдено.</p> 
   <% } %> 
   <% products.forEach(product => { %> 
     <div class="col-md-4 mb-4"> 
-      <!-- h-100 делает все карточки в ряду одинаковой высоты -->
       <div class="card product-card h-100"> 
         
-        <!-- Обертка для картинки -->
         <div class="product-img-wrapper">
           <img src="<%= product.image_url %>" class="product-img" alt="<%= product.name %>"> 
         </div>
-        
-        <!-- Тело карточки (flex-column растягивает элементы) -->
+
         <div class="card-body d-flex flex-column text-center"> 
           <h5 class="card-title"><%= product.name %></h5> 
-          <!-- mt-auto прижимает цену и кнопку к низу -->
           <p class="card-text mt-auto product-price"><%= product.price %> ₽</p> 
           <a href="/product/<%= product.id %>" class="product-link">Подробнее</a> 
         </div> 

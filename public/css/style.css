@@ -281,3 +281,64 @@ footer a:hover img {
   color: #8C6E54;
   border-bottom: 1px solid #8C6E54; 
 }
+/* =========================================
+   СТИЛИ ДЛЯ КОРЗИНЫ
+   ========================================= */
+.cart-container h1 {
+  font-size: 3rem;
+  margin-bottom: 2rem;
+}
+
+.cart-table {
+  background-color: #FFF;
+  border: 1px solid #E0D8CD;
+}
+
+.cart-table th {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  font-weight: 600;
+  border-bottom: 2px solid #2C2622;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.cart-table td {
+  vertical-align: middle;
+  font-family: 'PT Serif', serif;
+  font-size: 16px;
+}
+
+.cart-item-name {
+  font-weight: 600;
+  color: #2C2622;
+}
+
+.cart-quantity-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cart-quantity-control .btn {
+  border-radius: 0;
+  border-color: #2C2622;
+  color: #2C2622;
+  width: 35px;
+  height: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.cart-quantity-control .btn:hover {
+  background-color: #2C2622;
+  color: #FFF;
+}
+
+.cart-total {
+  font-family: 'Playfair Display', serif;
+  color: #2C2622;
+  margin-top: 1.5rem;
+}
