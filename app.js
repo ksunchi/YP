@@ -3,7 +3,7 @@ const path = require('path');
 const { body, validationResult } = require('express-validator');
 const bcrypt = require('bcrypt');
 const session = require('express-session');
-const pool = require('./db'); // Подключение к PostgreSQL из db.js
+const pool = require('./db'); // Подключение к PostgreSQL
 
 const app = express();
 const port = 3000;
@@ -12,19 +12,17 @@ const port = 3000;
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.static(path.join(__dirname, 'public')));
-
-// Парсинг форм
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-// Сессии (для входа)
+// Сессии
 app.use(session({
   secret: 'shedevrum-secret-key',
   resave: false,
   saveUninitialized: true,
 }));
 
-// Передача данных пользователя во все шаблоны (для шапки)
+// Передача пользователя в шаблоны (для header.ejs)
 app.use((req, res, next) => {
   res.locals.user = req.session.user || null;
   next();
@@ -35,12 +33,87 @@ app.get('/', (req, res) => {
   res.render('index');
 });
 
-app.get('/catalog', (req, res) => {
-  res.render('catalog');
-});
-
 app.get('/contacts', (req, res) => {
   res.render('contacts');
+});
+
+// ==================== КАТАЛОГ ====================
+app.get('/catalog', async (req, res) => { 
+  try { 
+    const categoriesResult = await pool.query('SELECT id, name FROM categories ORDER BY name'); 
+    const categories = categoriesResult.rows; 
+
+    // Белый список сортировок 
+    const sortMap = { 
+      'new': 'p.id DESC', 
+      'popular': 'total_sold DESC', 
+      'name': 'p.name ASC', 
+      'price_asc': 'p.price ASC', 
+      'price_desc': 'p.price DESC' 
+    }; 
+
+    const sortParam = req.query.sort || 'new'; 
+    const orderBy = sortMap[sortParam] || sortMap['new']; 
+
+    // Фильтр по категории 
+    let categoryFilter = ''; 
+    const params = []; 
+    if (req.query.category) {
+      const catId = parseInt(req.query.category, 10); 
+      if (!isNaN(catId)) { 
+        params.push(catId); 
+        categoryFilter = ` AND p.category_id = $${params.length}`; 
+      } 
+    } 
+
+    // Запрос с подсчётом продаж 
+    const query = ` 
+      SELECT p.id, p.name, p.price, p.image_url, 
+      COALESCE(SUM(oi.quantity), 0) AS total_sold 
+      FROM products p 
+      LEFT JOIN order_items oi ON oi.product_id = p.id 
+      WHERE p.stock > 0 ${categoryFilter} 
+      GROUP BY p.id 
+      ORDER BY ${orderBy} 
+    `; 
+
+    const productsResult = await pool.query(query, params); 
+    const products = productsResult.rows; 
+
+    res.render('catalog', { 
+      categories, 
+      products, 
+      currentSort: sortParam, 
+      currentCategory: req.query.category || '' 
+    }); 
+  } catch (err) { 
+    console.error(err); 
+    res.status(500).send('Ошибка загрузки каталога'); 
+  } 
+});
+
+// ==================== СТРАНИЦА ТОВАРА ====================
+app.get('/product/:id', async (req, res) => { 
+  try { 
+    const productId = parseInt(req.params.id, 10); 
+    if (isNaN(productId)) { 
+      return res.status(404).send('Товар не найден'); 
+    } 
+
+    const result = await pool.query( 
+      'SELECT * FROM products WHERE id = $1 AND stock > 0', 
+      [productId] 
+    ); 
+
+    if (result.rows.length === 0) { 
+      return res.status(404).send('Товар не найден или отсутствует в наличии'); 
+    } 
+
+    res.render('product', { product: result.rows[0] }); 
+  } catch (err) { 
+    console.error(err); 
+    res.status(500).send('Ошибка загрузки товара'); 
+  } 
 });
 
 // ==================== РЕГИСТРАЦИЯ ====================

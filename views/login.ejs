@@ -1,6 +1,7 @@
 <%- include('partials/header') %>
 <div class="container my-5" style="max-width: 500px;">
   <h1 class="mb-4">Вход</h1>
+  
   <% if (errors.length > 0) { %>
     <div class="alert alert-danger">
       <ul class="mb-0">
@@ -10,16 +11,24 @@
       </ul>
     </div>
   <% } %>
+
   <form method="POST" action="/login" novalidate>
     <div class="mb-3">
       <label class="form-label">Логин</label>
-      <input type="text" name="login" class="form-control" value="<%= old.login || '' %>">
+      <input type="text" name="login" class="form-control" placeholder="Введите ваш логин" value="<%= old.login || '' %>">
+      <div class="form-text">Логин, указанный при регистрации.</div>
     </div>
+    
     <div class="mb-3">
       <label class="form-label">Пароль</label>
-      <input type="password" name="password" class="form-control">
+      <input type="password" name="password" class="form-control" placeholder="Введите ваш пароль">
     </div>
-    <button type="submit" class="btn btn-purple">Войти</button>
+
+    <button type="submit" class="btn btn-purple w-100">Войти</button>
   </form>
+  
+  <div class="mt-4 text-center">
+    <span>Нет аккаунта? <a href="/register" style="color: #8C6E54; text-decoration: underline;">Зарегистрируйтесь</a></span>
+  </div>
 </div>
 <%- include('partials/footer') %>

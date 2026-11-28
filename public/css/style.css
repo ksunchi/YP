@@ -139,3 +139,145 @@ footer a:hover img {
   h1 { font-size: 2rem; }
 }
 }
+/* Стили для полей формы */
+.form-control {
+  border: 1px solid #D8C4E0;
+  background-color: #FFF;
+  padding: 10px;
+}
+.form-control:focus {
+  border-color: #8C6E54;
+  box-shadow: 0 0 0 0.2rem rgba(140, 110, 84, 0.25);
+}
+
+/* Текст под полями (подсказки) */
+.form-text {
+  font-family: 'PT Serif', serif;
+  font-size: 14px;
+  color: #8C6E54; /* Спокойный коричневый цвет */
+  margin-top: 5px;
+  font-style: italic; /* Сделаем текст немного курсивным для легкости */
+}
+
+/* Звездочка обязательного поля */
+.form-label::after {
+  content: "";
+  color: #8C6E54;
+}
+/* =========================================
+   СТИЛИ ДЛЯ КАРТОЧЕК ТОВАРОВ В КАТАЛОГЕ
+   ========================================= */
+.card {
+  border: 1px solid #E0D8CD; /* Тонкая бежевая рамка */
+  background-color: #FFF;
+  border-radius: 0; /* Острые углы в стиле модного журнала */
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-5px); /* Легкий подъем при наведении */
+  box-shadow: 0 10px 20px rgba(44, 38, 34, 0.1); /* Мягкая тень */
+}
+
+/* Картинка товара */
+.product-img {
+  width: 100%;
+  height: 350px; /* Увеличили высоту, чтобы фото было крупным */
+  object-fit: cover; /* Картинка заполняет пространство, не искажаясь */
+  object-position: top center; /* Фокус на верхней части фото (обычно там лицо/одежда) */
+  border-bottom: 1px solid #E0D8CD;
+}
+
+/* Название товара */
+.card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: #2C2622;
+  margin-bottom: 10px;
+}
+
+/* Цена */
+.card-text strong {
+  font-family: 'PT Serif', serif;
+  font-size: 18px;
+  color: #8C6E54; /* Коричневый акцент */
+}
+
+/* Кнопка "Подробнее" в карточке */
+.card .btn-purple {
+  width: 100%;
+  margin-top: 15px;
+  padding: 10px;
+  font-size: 14px;
+}
+/* =========================================
+   СТИЛИ ДЛЯ КАТАЛОГА (Фото видно полностью)
+   ========================================= */
+.product-card {
+  background-color: #FFF; /* Белый фон для карточки */
+  border: 1px solid #E0D8CD; /* Тонкая рамка */
+  border-radius: 0; 
+}
+
+/* Обертка для картинки (задает фиксированную высоту) */
+.product-img-wrapper {
+  height: 400px; /* Фиксированная высота для всех фото */
+  background-color: #F9F6F0; /* Светло-бежевый фон, чтобы пустые места не были белыми */
+  display: flex;
+  align-items: center; /* Центрируем картинку по вертикали */
+  justify-content: center; /* Центрируем по горизонтали */
+  padding: 10px; /* Небольшой отступ от краев */
+}
+
+/* Сама картинка */
+.product-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain; /* Картинка вписывается полностью, не обрезаясь */
+}
+
+/* Название товара */
+.card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: #2C2622;
+  margin-top: 10px;
+  margin-bottom: 5px;
+  /* Ограничиваем высоту названия в 2 строки, чтобы карточки были одинаковыми */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 48px; /* Резервируем место под 2 строки */
+}
+
+/* Цена */
+.product-price {
+  font-family: 'PT Serif', serif;
+  font-size: 18px;
+  color: #8C6E54;
+  font-style: italic; 
+  margin-bottom: 15px;
+}
+
+/* Кнопка "Подробнее" */
+.product-link {
+  font-family: 'PT Serif', serif;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: #2C2622;
+  text-decoration: none;
+  border-bottom: 1px solid transparent; 
+  padding-bottom: 2px;
+  transition: all 0.3s ease;
+  align-self: center; 
+  margin-bottom: 15px;
+}
+
+.product-link:hover {
+  color: #8C6E54;
+  border-bottom: 1px solid #8C6E54; 
+}

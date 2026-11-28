@@ -1,6 +1,7 @@
 <%- include('partials/header') %>
 <div class="container my-5" style="max-width: 600px;">
   <h1 class="mb-4">Регистрация</h1>
+  
   <% if (errors.length > 0) { %>
     <div class="alert alert-danger">
       <ul class="mb-0">
@@ -10,40 +11,58 @@
       </ul>
     </div>
   <% } %>
+
   <form method="POST" action="/register" novalidate>
     <div class="mb-3">
-      <label class="form-label">Имя</label>
-      <input type="text" name="name" class="form-control" value="<%= old.name || '' %>">
+      <label class="form-label">Имя *</label>
+      <input type="text" name="name" class="form-control" placeholder="Например: Ксения" value="<%= old.name || '' %>">
+      <div class="form-text">Только кириллица, пробел и тире.</div>
     </div>
+    
     <div class="mb-3">
-      <label class="form-label">Фамилия</label>
-      <input type="text" name="surname" class="form-control" value="<%= old.surname || '' %>">
+      <label class="form-label">Фамилия *</label>
+      <input type="text" name="surname" class="form-control" placeholder="Например: Балкова" value="<%= old.surname || '' %>">
+      <div class="form-text">Только кириллица, пробел и тире.</div>
     </div>
+
     <div class="mb-3">
       <label class="form-label">Отчество</label>
-      <input type="text" name="patronymic" class="form-control" value="<%= old.patronymic || '' %>">
+      <input type="text" name="patronymic" class="form-control" placeholder="Например: Васильевна (необязательно)" value="<%= old.patronymic || '' %>">
+      <div class="form-text">Только кириллица, пробел и тире.</div>
     </div>
+
     <div class="mb-3">
-      <label class="form-label">Логин</label>
-      <input type="text" name="login" class="form-control" value="<%= old.login || '' %>">
+      <label class="form-label">Логин *</label>
+      <input type="text" name="login" class="form-control" placeholder="Например: user1" value="<%= old.login || '' %>">
+      <div class="form-text">Только латиница, цифры и тире. Должен быть уникальным.</div>
     </div>
+
     <div class="mb-3">
-      <label class="form-label">Email</label>
-      <input type="email" name="email" class="form-control" value="<%= old.email || '' %>">
+      <label class="form-label">Email *</label>
+      <input type="email" name="email" class="form-control" placeholder="example@mail.ru" value="<%= old.email || '' %>">
+      <div class="form-text">На этот адрес придет подтверждение.</div>
     </div>
+
     <div class="mb-3">
-      <label class="form-label">Пароль</label>
-      <input type="password" name="password" class="form-control">
+      <label class="form-label">Пароль *</label>
+      <input type="password" name="password" class="form-control" placeholder="Минимум 6 символов">
+      <div class="form-text">Используйте буквы и цифры для безопасности.</div>
     </div>
+
     <div class="mb-3">
-      <label class="form-label">Повторите пароль</label>
-      <input type="password" name="password_repeat" class="form-control">
+      <label class="form-label">Повторите пароль *</label>
+      <input type="password" name="password_repeat" class="form-control" placeholder="Введите пароль еще раз">
+      <div class="form-text">Пароли должны совпадать.</div>
     </div>
+
     <div class="form-check mb-3">
       <input type="checkbox" name="rules" class="form-check-input" id="rules" <%= old.rules ? 'checked' : '' %>>
-      <label class="form-check-label" for="rules">Согласен с правилами регистрации</label>
+      <label class="form-check-label" for="rules">
+        Согласен с правилами регистрации *
+      </label>
     </div>
-    <button type="submit" class="btn btn-purple">Зарегистрироваться</button>
+
+    <button type="submit" class="btn btn-purple w-100">Зарегистрироваться</button>
   </form>
 </div>
 <%- include('partials/footer') %>
