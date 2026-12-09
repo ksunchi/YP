@@ -11,42 +11,49 @@
 <body>
     <nav class="navbar navbar-expand-lg">
         <div class="container">
+            <!-- Логотип и название -->
             <a class="navbar-brand d-flex align-items-center" href="/">
                 <img src="/images/logo.png" alt="Логотип" height="150" class="me-2">
                 <span class="navbar-brand-text">Шедеврум</span>
             </a>
+            
+            <!-- Кнопка бургер-меню для мобильных -->
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
+            
+            <!-- Основное меню и кнопки -->
             <div class="collapse navbar-collapse" id="navbarNav">
+                <!-- Ссылки на страницы -->
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item"><a class="nav-link" href="/">Главная</a></li>
                     <li class="nav-item"><a class="nav-link" href="/catalog">Каталог</a></li>
                     <li class="nav-item"><a class="nav-link" href="/cart">Корзина</a></li>
                     <li class="nav-item"><a class="nav-link" href="/contacts">Контакты</a></li>
                 </ul>
-               <div class="d-flex gap-2 align-items-center">
+                
+                <!-- Блок с кнопками авторизации (единственный!) -->
                 <div class="d-flex gap-2 align-items-center">
-  <% if (user) { %>
-    
-    <!-- Кнопка Профиль -->
-    <a href="/profile" class="btn btn-purple">Профиль</a>
-    
-    <!-- Кнопка Выйти -->
-    <a href="/logout" class="btn btn-purple">Выйти</a>
-  <% } else { %>
-    <a href="/login" class="btn btn-purple">Вход</a>
-    <a href="/register" class="btn btn-purple">Регистрация</a>
-  <% } %>
-</div>
-  <% if (user) { %>
-    <span class="me-3">Приветствуем Вас, <%= user.name %></span>
-    <a href="/logout" class="btn btn-purple">Выйти</a>
-  <% } else { %>
-    <a href="/login" class="btn btn-purple">Вход</a>
-    <a href="/register" class="btn btn-purple">Регистрация</a>
-  <% } %>
-</div>
+                    <% if (user) { %>
+                        <!-- Приветствие (шрифт PT Serif) -->
+                        <span class="me-3" style="font-family: 'PT Serif', serif; color: #2C2622;">
+                            Приветствуем Вас, <%= user.name %>
+                        </span>
+
+                        <!-- Кнопка Админки (только для админа) -->
+                        <% if (user.role === 'admin') { %>
+                            <a href="/admin/orders" class="btn btn-purple">Админка</a>
+                        <% } %>
+
+                        <!-- Кнопки для всех авторизованных -->
+                        <a href="/profile" class="btn btn-purple">Профиль</a>
+                        <a href="/logout" class="btn btn-outline-secondary" style="border-radius: 0;">Выйти</a>
+                    <% } else { %>
+                        <!-- Кнопки для гостей -->
+                        <a href="/login" class="btn btn-purple">Вход</a>
+                        <a href="/register" class="btn btn-purple">Регистрация</a>
+                    <% } %>
+                </div>
             </div>
         </div>
     </nav>

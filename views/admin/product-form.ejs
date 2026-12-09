@@ -1,0 +1,60 @@
+<%- include('../partials/header') %>
+<div class="container my-5" style="max-width: 800px;">
+  <h1 class="mb-4" style="font-family: 'Playfair Display', serif;">
+    <%= product ? 'Редактировать товар' : 'Добавить товар' %>
+  </h1>
+
+  <!-- ВАЖНО: добавлен enctype для загрузки файлов -->
+  <form action="<%= action %>" method="POST" enctype="multipart/form-data">
+    <div class="row mb-3">
+      <div class="col-md-8">
+        <label class="form-label" style="font-family: 'PT Serif', serif;">Название</label>
+        <input type="text" name="name" class="form-control" value="<%= product ? product.name : '' %>" required style="border-radius: 0;">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" style="font-family: 'PT Serif', serif;">Категория</label>
+        <select name="category_id" class="form-select" required style="border-radius: 0;">
+          <option value="">Выберите...</option>
+          <% categories.forEach(cat => { %>
+            <option value="<%= cat.id %>" <%= product && product.category_id == cat.id ? 'selected' : '' %>><%= cat.name %></option>
+          <% }) %>
+        </select>
+      </div>
+    </div>
+
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <label class="form-label" style="font-family: 'PT Serif', serif;">Цена (₽)</label>
+        <!-- min="0" и step="0.01" запрещают отрицательные числа -->
+        <input type="number" step="0.01" min="0" name="price" class="form-control" value="<%= product ? product.price : '' %>" required style="border-radius: 0;">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" style="font-family: 'PT Serif', serif;">Количество на складе</label>
+        <!-- min="0" запрещает отрицательное количество -->
+        <input type="number" min="0" name="stock" class="form-control" value="<%= product ? product.stock : '' %>" required style="border-radius: 0;">
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" style="font-family: 'PT Serif', serif;">Загрузить фото с компьютера</label>
+      <input type="file" name="image_file" class="form-control" accept="image/*" style="border-radius: 0;">
+      <div class="form-text text-muted" style="font-family: 'PT Serif', serif;">
+        Если вы не выберете файл, останется текущая картинка (или та, что указана ниже).
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" style="font-family: 'PT Serif', serif;">Или ссылка на картинку (URL)</label>
+      <input type="text" name="image_url" class="form-control" value="<%= product ? product.image_url : '' %>" placeholder="/images/dress1.jpg или http://..." style="border-radius: 0;">
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" style="font-family: 'PT Serif', serif;">Описание</label>
+      <textarea name="description" class="form-control" rows="4" style="border-radius: 0;"><%= product ? product.description : '' %></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-purple">Сохранить</button>
+    <a href="/admin/products" class="btn btn-outline-secondary" style="border-radius: 0;">Отмена</a>
+  </form>
+</div>
+<%- include('../partials/footer') %>

@@ -33,7 +33,11 @@
               <p class="mb-2" style="font-family: 'PT Serif', serif;"><strong>Товаров:</strong> <%= order.total_items %> шт.</p>
               <p class="mb-2" style="font-family: 'PT Serif', serif;"><strong>Сумма:</strong> <span style="color: #8C6E54; font-weight: bold;"><%= order.total_price %> ₽</span></p>
               <p class="mb-3" style="font-family: 'PT Serif', serif; font-size: 14px;"><strong>Состав:</strong> <%= order.product_names %></p>
-              
+              <% if (order.status === 'cancelled' && order.cancel_reason) { %>
+  <div class="text-danger small mt-1" style="font-family: 'PT Serif', serif;">
+    <strong>Причина:</strong> <%= order.cancel_reason %>
+  </div>
+<% } %>
               <% if (order.status === 'new') { %>
                 <form action="/profile/order/<%= order.id %>/delete" method="POST" onsubmit="return confirm('Вы уверены, что хотите удалить этот заказ? Товары вернутся на склад.');">
                   <button type="submit" class="btn btn-outline-danger w-100" style="border-radius: 0; font-family: 'PT Serif', serif;">Отменить заказ</button>

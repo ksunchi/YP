@@ -1,0 +1,100 @@
+<%- include('../partials/header') %>
+<div class="container my-5">
+  <h1 class="mb-4" style="font-family: 'Playfair Display', serif;">Управление заказами</h1>
+
+  <!-- Навигация по админке -->
+  <div class="d-flex gap-2 mb-4">
+    <a href="/admin/orders" class="btn btn-purple">Заказы</a>
+    <a href="/admin/products" class="btn btn-outline-secondary" style="border-radius: 0;">Товары</a>
+    <a href="/admin/categories" class="btn btn-outline-secondary" style="border-radius: 0;">Категории</a>
+  </div>
+
+  <!-- Фильтры -->
+  <ul class="nav nav-tabs mb-4" style="border-bottom: 1px solid #E0D8CD;">
+    <li class="nav-item">
+      <a class="nav-link <%= currentStatus === 'all' ? 'active' : '' %>" href="/admin/orders?status=all" style="color: #2C2622; border-radius: 0;">Все</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link <%= currentStatus === 'new' ? 'active' : '' %>" href="/admin/orders?status=new" style="color: #2C2622; border-radius: 0;">Новые</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link <%= currentStatus === 'confirmed' ? 'active' : '' %>" href="/admin/orders?status=confirmed" style="color: #2C2622; border-radius: 0;">Подтвержденные</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link <%= currentStatus === 'cancelled' ? 'active' : '' %>" href="/admin/orders?status=cancelled" style="color: #2C2622; border-radius: 0;">Отмененные</a>
+    </li>
+  </ul>
+
+  <!-- Таблица заказов -->
+  <div class="table-responsive">
+    <table class="table table-hover align-middle" style="background-color: #FFF; border-color: #E0D8CD;">
+      <thead style="background-color: #F0EBE3;">
+        <tr>
+          <th>№</th>
+          <th>Дата</th>
+          <th>ФИО Заказчика</th>
+          <th>Кол-во товаров</th>
+          <th>Сумма</th>
+          <th>Статус</th>
+          <th>Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (orders.length === 0) { %>
+          <tr><td colspan="7" class="text-center py-4" style="font-family: 'PT Serif', serif;">Заказов нет.</td></tr>
+        <% } %>
+        <% orders.forEach(order => { %>
+          <tr>
+            <td><strong>#<%= order.id %></strong></td>
+                        <td style="font-family: 'PT Serif', serif;"><%= new Date(order.created_at).toLocaleString('ru-RU') %></td>
+            <td style="font-family: 'PT Serif', serif;"><%= order.last_name %> <%= order.first_name %> <%= order.middle_name || '' %></td>
+            <td><%= order.total_items %> шт.</td>
+            <td style="font-family: 'PT Serif', serif;"><%= parseFloat(order.total_price).toFixed(2) %> ₽</td>
+            <td style="font-family: 'PT Serif', serif;"><%= parseFloat(order.total_price).toFixed(2) %> ₽</td>
+            <td>
+              <span class="badge" style="background-color: <%= order.status === 'new' ? '#8C6E54' : (order.status === 'confirmed' ? '#4A6B4A' : '#A55B5B') %>; border-radius: 0;">
+                <%= order.status === 'new' ? 'Новый' : (order.status === 'confirmed' ? 'Подтвержден' : 'Отменен') %>
+              </span>
+              <% if (order.status === 'cancelled' && order.cancel_reason) { %>
+                <br><small class="text-muted" style="font-family: 'PT Serif', serif;">Причина: <%= order.cancel_reason %></small>
+              <% } %>
+            </td>
+            <td>
+              <% if (order.status === 'new') { %>
+                <form action="/admin/orders/<%= order.id %>/confirm" method="POST" class="d-inline">
+                  <button type="submit" class="btn btn-sm btn-outline-success" style="border-radius: 0;">Подтвердить</button>
+                </form>
+                <button type="button" class="btn btn-sm btn-outline-danger" style="border-radius: 0;" data-bs-toggle="modal" data-bs-target="#cancelModal<%= order.id %>">Отменить</button>
+
+                <!-- Модальное окно отмены -->
+                <div class="modal fade" id="cancelModal<%= order.id %>" tabindex="-1">
+                  <div class="modal-dialog">
+                    <div class="modal-content" style="border-radius: 0; border-color: #E0D8CD;">
+                      <form action="/admin/orders/<%= order.id %>/cancel" method="POST">
+                        <div class="modal-header" style="background-color: #F0EBE3; border-bottom: 1px solid #E0D8CD;">
+                          <h5 class="modal-title" style="font-family: 'Playfair Display', serif;">Отмена заказа #<%= order.id %></h5>
+                          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                          <label class="form-label" style="font-family: 'PT Serif', serif;">Причина отмены:</label>
+                          <textarea name="cancel_reason" class="form-control" rows="3" required style="border-radius: 0; border-color: #D8C4E0;"></textarea>
+                        </div>
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius: 0;">Отмена</button>
+                          <button type="submit" class="btn btn-danger" style="border-radius: 0;">Подтвердить отмену</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              <% } else { %>
+                <span class="text-muted small">—</span>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/footer') %>

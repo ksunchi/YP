@@ -4,7 +4,18 @@ const { body, validationResult } = require('express-validator');
 const bcrypt = require('bcrypt');
 const session = require('express-session');
 const pool = require('./db'); // Подключение к PostgreSQL
+const multer = require('multer');
 
+// Настройка загрузки файлов
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, path.join(__dirname, 'public/images'));
+  },
+  filename: function (req, file, cb) {
+    cb(null, Date.now() + '-' + file.originalname);
+  }
+});
+const upload = multer({ storage: storage });
 const app = express();
 const port = 3000;
 
@@ -471,5 +482,223 @@ app.post('/profile/order/:id/delete', async (req, res) => {
     res.redirect('/profile');
   } finally {
     client.release();
+  }
+});
+// Middleware для проверки прав администратора
+function isAdmin(req, res, next) {
+  if (!req.session.user || req.session.user.role !== 'admin') {
+    return res.status(403).send('Доступ запрещен. Вы не администратор.');
+  }
+  next();
+}
+
+// ============== АДМИН-ПАНЕЛЬ (ЗАКАЗЫ) ==============
+app.get('/admin/orders', isAdmin, async (req, res) => {
+  try {
+    const statusFilter = req.query.status || 'all';
+    let query = `
+      SELECT o.id, o.status, o.total_price, o.created_at, o.cancel_reason,
+             u.last_name, u.first_name, u.middle_name,
+             COALESCE(SUM(oi.quantity), 0) AS total_items
+      FROM orders o
+      JOIN users u ON o.user_id = u.id
+      LEFT JOIN order_items oi ON o.id = oi.order_id
+    `;
+    const params = [];
+    if (statusFilter !== 'all') {
+      query += ` WHERE o.status = $1`;
+      params.push(statusFilter);
+    }
+    query += ` GROUP BY o.id, u.id ORDER BY o.created_at DESC`;
+    
+    const result = await pool.query(query, params);
+    res.render('admin/orders', {
+      orders: result.rows,
+      currentStatus: statusFilter,
+      user: req.session.user
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Ошибка загрузки заказов');
+  }
+});
+
+// Подтверждение заказа
+app.post('/admin/orders/:id/confirm', isAdmin, async (req, res) => {
+  const orderId = parseInt(req.params.id, 10);
+  try {
+    await pool.query(
+      "UPDATE orders SET status = 'confirmed', updated_at = NOW() WHERE id = $1 AND status = 'new'",
+      [orderId]
+    );
+    res.redirect('/admin/orders');
+  } catch (err) {
+    console.error(err);
+    res.redirect('/admin/orders');
+  }
+});
+
+// Отмена заказа
+app.post('/admin/orders/:id/cancel', isAdmin, async (req, res) => {
+  const orderId = parseInt(req.params.id, 10);
+  const reason = req.body.cancel_reason;
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const result = await client.query(
+      "UPDATE orders SET status = 'cancelled', cancel_reason = $1, updated_at = NOW() WHERE id = $2 AND status = 'new' RETURNING id",
+      [reason, orderId]
+    );
+    if (result.rowCount === 0) {
+      await client.query('ROLLBACK');
+      return res.redirect('/admin/orders');
+    }
+    const items = await client.query('SELECT product_id, quantity FROM order_items WHERE order_id = $1', [orderId]);
+    for (const item of items.rows) {
+      await client.query('UPDATE products SET stock = stock + $1 WHERE id = $2', [item.quantity, item.product_id]);
+    }
+    await client.query('COMMIT');
+    res.redirect('/admin/orders');
+  } catch (err) {
+    await client.query('ROLLBACK');
+    console.error(err);
+    res.redirect('/admin/orders');
+  } finally {
+    client.release();
+  }
+});
+// Список категорий
+app.get('/admin/categories', isAdmin, async (req, res) => {
+  try {
+    const result = await pool.query('SELECT * FROM categories ORDER BY id');
+    res.render('admin/categories', { categories: result.rows, user: req.session.user, error: req.query.error || null });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Ошибка загрузки категорий');
+  }
+});
+
+// Добавление категории
+app.post('/admin/categories/add', isAdmin, async (req, res) => {
+  const { name } = req.body;
+  try {
+    await pool.query('INSERT INTO categories (name) VALUES ($1)', [name]);
+    res.redirect('/admin/categories');
+  } catch (err) {
+    console.error(err);
+    res.redirect('/admin/categories?error=exists');
+  }
+});
+
+// Удаление категории
+app.post('/admin/categories/:id/delete', isAdmin, async (req, res) => {
+  const categoryId = parseInt(req.params.id, 10);
+  try {
+    const check = await pool.query('SELECT id FROM products WHERE category_id = $1 LIMIT 1', [categoryId]);
+    if (check.rows.length > 0) {
+      return res.redirect('/admin/categories?error=has_products');
+    }
+    await pool.query('DELETE FROM categories WHERE id = $1', [categoryId]);
+    res.redirect('/admin/categories');
+  } catch (err) {
+    console.error(err);
+    res.redirect('/admin/categories?error=unknown');
+  }
+});
+// Список товаров
+app.get('/admin/products', isAdmin, async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT p.*, c.name AS category_name 
+      FROM products p 
+      LEFT JOIN categories c ON p.category_id = c.id 
+      ORDER BY p.id DESC
+    `);
+    res.render('admin/products', { products: result.rows, user: req.session.user, error: req.query.error || null });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Ошибка загрузки товаров');
+  }
+});
+
+// Форма добавления товара
+app.get('/admin/products/add', isAdmin, async (req, res) => {
+  const categories = await pool.query('SELECT id, name FROM categories ORDER BY name');
+  res.render('admin/product-form', { product: null, categories: categories.rows, user: req.session.user, action: '/admin/products/add' });
+});
+
+// Обработка добавления
+// Обработка добавления (с загрузкой файла)
+app.post('/admin/products/add', isAdmin, upload.single('image_file'), async (req, res) => {
+  const { name, category_id, price, description, stock } = req.body;
+  
+  let image_url = req.body.image_url; // Ссылка из текстового поля
+  if (req.file) {
+    image_url = '/images/' + req.file.filename; // Если загружен файл, используем его путь
+  }
+
+  try {
+    await pool.query(
+      `INSERT INTO products (name, category_id, price, description, image_url, stock) 
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [name, category_id, price, description, image_url, stock]
+    );
+    res.redirect('/admin/products');
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Ошибка добавления товара');
+  }
+});
+
+// Форма редактирования
+app.get('/admin/products/:id/edit', isAdmin, async (req, res) => {
+  const productId = parseInt(req.params.id, 10);
+  const [productRes, categoriesRes] = await Promise.all([
+    pool.query('SELECT * FROM products WHERE id = $1', [productId]),
+    pool.query('SELECT id, name FROM categories ORDER BY name')
+  ]);
+  if (productRes.rows.length === 0) return res.redirect('/admin/products');
+  res.render('admin/product-form', {
+    product: productRes.rows[0],
+    categories: categoriesRes.rows,
+    user: req.session.user,
+    action: `/admin/products/${productId}/edit`
+  });
+});
+
+// Обработка редактирования
+// Обработка редактирования (с загрузкой файла)
+app.post('/admin/products/:id/edit', isAdmin, upload.single('image_file'), async (req, res) => {
+  const productId = parseInt(req.params.id, 10);
+  const { name, category_id, price, description, stock } = req.body;
+  
+  try {
+    let image_url = req.body.image_url;
+    if (req.file) {
+      image_url = '/images/' + req.file.filename;
+    }
+
+    await pool.query(
+      `UPDATE products 
+       SET name = $1, category_id = $2, price = $3, description = $4, image_url = $5, stock = $6 
+       WHERE id = $7`,
+      [name, category_id, price, description, image_url, stock, productId]
+    );
+    res.redirect('/admin/products');
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Ошибка обновления товара');
+  }
+});
+
+// Удаление товара
+app.post('/admin/products/:id/delete', isAdmin, async (req, res) => {
+  const productId = parseInt(req.params.id, 10);
+  try {
+    await pool.query('DELETE FROM products WHERE id = $1', [productId]);
+    res.redirect('/admin/products');
+  } catch (err) {
+    console.error(err);
+    res.redirect('/admin/products?error=in_orders');
   }
 });

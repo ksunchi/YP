@@ -1,0 +1,54 @@
+<%- include('../partials/header') %>
+<div class="container my-5">
+  <h1 class="mb-4" style="font-family: 'Playfair Display', serif;">Управление категориями</h1>
+
+  <% if (error === 'exists') { %>
+    <div class="alert alert-danger" style="border-radius: 0;">Категория с таким названием уже существует.</div>
+  <% } else if (error === 'has_products') { %>
+    <div class="alert alert-danger" style="border-radius: 0;">Нельзя удалить категорию, пока в ней есть товары.</div>
+  <% } else if (error === 'unknown') { %>
+    <div class="alert alert-danger" style="border-radius: 0;">Ошибка при удалении категории.</div>
+  <% } %>
+
+  <div class="row">
+    <!-- Форма добавления -->
+    <div class="col-md-4 mb-4">
+      <div class="p-4" style="background-color: #F0EBE3; border: 1px solid #E0D8CD;">
+        <h5 class="card-title" style="font-family: 'Playfair Display', serif;">Добавить категорию</h5>
+        <form action="/admin/categories/add" method="POST">
+          <div class="mb-3">
+            <input type="text" name="name" class="form-control" placeholder="Название категории" required style="border-radius: 0;">
+          </div>
+          <button type="submit" class="btn btn-purple w-100">Добавить</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Список категорий -->
+    <div class="col-md-8">
+      <table class="table table-bordered align-middle" style="background-color: #FFF; border-color: #E0D8CD;">
+        <thead style="background-color: #F0EBE3;">
+          <tr>
+            <th>ID</th>
+            <th>Название</th>
+            <th>Действие</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% categories.forEach(cat => { %>
+            <tr>
+              <td><%= cat.id %></td>
+              <td style="font-family: 'PT Serif', serif;"><%= cat.name %></td>
+              <td>
+                <form action="/admin/categories/<%= cat.id %>/delete" method="POST" onsubmit="return confirm('Удалить категорию?');">
+                  <button type="submit" class="btn btn-sm btn-outline-danger" style="border-radius: 0;">Удалить</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>
